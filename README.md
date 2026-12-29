@@ -4,7 +4,7 @@
 
 A course list rarely shows which Python constructs a learner has tried or what to practice next. SkillTrace takes one self-authored attempt, checks narrow claims against the learner’s evidence and lets the learner choose what to share. A generic model summary could easily turn a loop into a claim of expertise. Here, only a local check can make a statement eligible for the card.
 
-[Watch the two-minute Hinglish demo](https://raw.githubusercontent.com/Nikhil1935/SkillTrace/main/SkillTrace-Hinglish-Demo-v2.mp4) · [Project summary](SUBMISSION.md)
+[Watch the two-minute Hinglish demo](https://raw.githubusercontent.com/Nikhil1935/SkillTrace-Sarvam/main/SkillTrace-Hinglish-Demo-v2.mp4) · [Project summary](SUBMISSION.md)
 
 The walkthrough shows live Sarvam 105B analysis, a simulated citation failure, Bulbul tutor playback at 1:20 and a shareable Skill Card at 1:30.
 
