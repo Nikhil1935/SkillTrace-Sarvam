@@ -2,6 +2,9 @@
 
 from base64 import b64decode
 import os
+from collections import deque
+from pathlib import Path
+from threading import Lock
 from time import perf_counter, sleep
 
 import httpx
@@ -25,6 +28,23 @@ class SarvamError(RuntimeError):
     pass
 
 
+_requests = deque()
+_lock = Lock()
+
+
+def _reserve_request():
+    """Bound public demo traffic across sessions per server process."""
+    if (Path(__file__).resolve().parents[1] / ".env").is_file():
+        return
+    with _lock:
+        now = perf_counter()
+        while _requests and now - _requests[0] >= 86400:
+            _requests.popleft()
+        if len(_requests) >= 60 or (len(_requests) >= 6 and now - _requests[-6] < 60):
+            raise SarvamError("Public demo request limit reached. Try later or load the synthetic sample.")
+        _requests.append(now)
+
+
 def _client() -> SarvamAI:
     if not os.environ.get("SARVAM_API_KEY", "").strip():
         raise SarvamError("Set SARVAM_API_KEY in your local .env file, then retry. No evidence was sent.")
@@ -38,6 +58,7 @@ def call_sarvam(messages: list[dict]) -> tuple[str, int]:
     start = perf_counter()
     client = _client()
     for attempt in range(2):
+        _reserve_request()
         try:
             response = client.chat.completions_v2(
                 model=os.getenv("SARVAM_MODEL", "").strip() or "sarvam-105b",
@@ -74,6 +95,7 @@ def speak_coaching(text: str, language: str) -> bytes:
     if not text.strip() or len(text) > 2500 or PRIVATE.search(text):
         raise SarvamError("Check the coaching text for private details and length before generating audio.")
     client = _client()
+    _reserve_request()
     try:
         response = client.text_to_speech.convert(
             text=text,
